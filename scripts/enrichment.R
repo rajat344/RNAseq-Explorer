@@ -113,12 +113,11 @@ for (comparison in comparisons) {
   )
 
   de <- de[
-    !is.na(de$log2FoldChange) &
-    !is.na(de$padj),
+    !is.na(de$log2FoldChange),
   ]
 
   de$gene_id <- sub(
-    "\\..*$",
+    "\\\\..*$",
     "",
     de$gene_id
   )
@@ -128,6 +127,7 @@ for (comparison in comparisons) {
   )
 
   significant <- de[
+    !is.na(de$padj) &
     de$padj < 0.05,
   ]
 

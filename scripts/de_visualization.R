@@ -1,4 +1,19 @@
-root <- normalizePath("..", winslash = "/", mustWork = TRUE)
+script_arg <- grep("^--file=", commandArgs(FALSE), value = TRUE)
+
+if (length(script_arg) > 0) {
+  script_path <- normalizePath(
+    sub("^--file=", "", script_arg[1]),
+    winslash = "/",
+    mustWork = TRUE
+  )
+  root <- dirname(dirname(script_path))
+} else {
+  root <- normalizePath(
+    getwd(),
+    winslash = "/",
+    mustWork = TRUE
+  )
+}
 
 results_dir <- file.path(
   root,

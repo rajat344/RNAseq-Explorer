@@ -151,10 +151,29 @@ server <- function(input, output, session) {
   })
 
   observe({
-    data <- enrichment_data()
+    validate(
+      need(
+        file.exists(enrichment_file),
+        "Enrichment summary is not available."
+      )
+    )
+
+    all_data <- read.csv(
+      enrichment_file,
+      stringsAsFactors = FALSE,
+      check.names = FALSE
+    )
+
+    validate(
+      need(
+        "comparison" %in% names(all_data),
+        "The enrichment summary is missing the comparison column."
+      )
+    )
+
     choices <- c(
       "All",
-      sort(unique(data$comparison))
+      sort(unique(all_data$comparison))
     )
 
     selected <- isolate(input$comparison)

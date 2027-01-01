@@ -23,10 +23,21 @@ def load_data():
     counts = pd.read_csv(COUNTS_FILE)
     metadata = pd.read_csv(METADATA_FILE)
 
+    if "gene_id" not in counts.columns:
+        raise ValueError("gene_id column is missing from counts.csv.")
+
     sample_columns = [
         column for column in counts.columns
         if column != "gene_id"
     ]
+
+    if not sample_columns or not all(
+        column.endswith("_count") for column in sample_columns
+    ):
+        raise ValueError("Expected sample count columns ending in '_count'.")
+
+    if counts["gene_id"].isna().any() or counts["gene_id"].duplicated().any():
+        raise ValueError("Missing or duplicate gene IDs detected.")
 
     sample_names = [
         column.removesuffix("_count")
@@ -50,6 +61,15 @@ def load_data():
 
     expression = counts[sample_columns].copy()
     expression.columns = sample_names
+
+    if expression.isna().any().any():
+        raise ValueError("Missing count values detected.")
+
+    if (expression < 0).any().any():
+        raise ValueError("Negative counts detected.")
+
+    if (expression % 1 != 0).any().any():
+        raise ValueError("Non-integer values detected in raw counts.")
 
     if (expression.sum(axis=0) == 0).any():
         raise ValueError("A sample has zero total counts.")

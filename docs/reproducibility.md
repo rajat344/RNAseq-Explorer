@@ -4,7 +4,7 @@
 
 The repository contains a Python dependency list in `requirements.txt`. Python package versions are not pinned. R dependencies are listed in the README, but the repository does not yet contain an `renv.lock` file.
 
-The GitHub Actions workflow currently checks Python syntax, project input integrity, and R syntax. It does not install the full analysis environment or execute the DESeq2, enrichment, or Shiny stages.
+The GitHub Actions workflow checks Python syntax and project input integrity, executes the Python QC/PCA/correlation/design stages, and parses the R scripts. It does not install the full R/Bioconductor analysis environment or execute the DESeq2, enrichment, or Shiny stages.
 
 ## Capture the R environment
 

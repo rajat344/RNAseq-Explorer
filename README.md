@@ -289,7 +289,7 @@ Generated tables are stored under `results/`; figures are stored under `figures/
 
 ## Validation status
 
-A GitHub Actions workflow checks Python compilation and parses the R scripts on pushes and pull requests. These checks catch syntax errors; they do not execute the analysis, install Bioconductor dependencies, or verify the scientific validity of the results.
+A GitHub Actions workflow checks Python compilation, runs project input-integrity tests, executes the Python QC/PCA/correlation/design stages, and parses the R scripts on pushes and pull requests. It does not install the Bioconductor analysis dependencies or execute the DESeq2, enrichment, and Shiny stages, and it does not verify the scientific validity of the results.
 
 The enrichment background and identifier-version handling have recently been updated in the analysis script. The committed enrichment tables and figures were generated before that change and should be regenerated with the documented run order before being treated as outputs of the latest code.
 

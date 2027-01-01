@@ -50,6 +50,31 @@ jobs:
       - name: Set up R
         uses: r-lib/actions/setup-r@v2
 
+      - name: Install R and Bioconductor dependencies
+        shell: Rscript {0}
+        run: |
+          if (!requireNamespace("BiocManager", quietly = TRUE)) {
+            install.packages("BiocManager")
+          }
+
+          BiocManager::install(
+            c(
+              "DESeq2",
+              "clusterProfiler",
+              "org.Hs.eg.db",
+              "ReactomePA",
+              "enrichplot"
+            ),
+            ask = FALSE,
+            update = FALSE,
+            Ncpus = 2
+          )
+
+          install.packages(
+            c("ggplot2", "shiny"),
+            repos = "https://cloud.r-project.org"
+          )
+
       - name: Check R syntax
         shell: Rscript {0}
         run: |
@@ -57,3 +82,32 @@ jobs:
           files <- c(files, "app/app.R")
           invisible(lapply(files, function(file) parse(file = file)))
           message("R syntax checks passed.")
+
+      - name: Run differential expression
+        run: Rscript scripts/differential_expression.R
+
+      - name: Generate differential-expression figures
+        run: Rscript scripts/de_visualization.R
+
+      - name: Run functional enrichment
+        run: Rscript scripts/enrichment.R
+
+      - name: Smoke-test Shiny application
+        shell: Rscript {0}
+        run: |
+          app <- source("app/app.R", local = TRUE)$value
+          stopifnot(inherits(app, "shiny.appobj"))
+          message("Shiny application loaded successfully.")
+
+      - name: Upload R analysis outputs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: r-analysis-outputs
+          path: |
+            results/differential_expression/
+            results/enrichment/
+            figures/differential_expression/
+            figures/enrichment/
+          if-no-files-found: warn
+          retention-days: 14

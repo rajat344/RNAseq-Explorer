@@ -115,6 +115,15 @@ if (!identical(colnames(count_matrix), metadata$sample)) {
   stop("Count and metadata sample order does not match")
 }
 
+if (anyNA(metadata[, c(
+  "sample",
+  "donor",
+  "microenvironment",
+  "treatment"
+)])) {
+  stop("Missing values found in required sample metadata")
+}
+
 metadata$donor <- factor(metadata$donor)
 metadata$microenvironment <- factor(metadata$microenvironment)
 
@@ -177,6 +186,40 @@ for (microenv in unique(as.character(metadata$microenvironment))) {
     factor(meta_sub$treatment),
     ref = "Control"
   )
+
+  donor_treatment_counts <- table(
+    meta_sub$donor,
+    meta_sub$treatment
+  )
+
+  if (any(donor_treatment_counts == 0)) {
+    stop(
+      "Incomplete donor-treatment pairing in ",
+      microenv,
+      ". Each donor must have a sample in every treatment group."
+    )
+  }
+
+  design_matrix <- model.matrix(
+    ~ donor + treatment,
+    data = meta_sub
+  )
+
+  if (qr(design_matrix)$rank < ncol(design_matrix)) {
+    stop(
+      "The design matrix is not full rank in ",
+      microenv,
+      ". Donor and treatment effects cannot be estimated separately."
+    )
+  }
+
+  if (nrow(design_matrix) <= ncol(design_matrix)) {
+    stop(
+      "Insufficient residual degrees of freedom in ",
+      microenv,
+      " for the donor-adjusted model."
+    )
+  }
 
   dds <- DESeqDataSetFromMatrix(
     countData = counts_sub,

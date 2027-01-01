@@ -1,5 +1,7 @@
 # RNA-seq Explorer
 
+[![Code checks](https://github.com/rajat344/RNAseq-Explorer/actions/workflows/code-checks.yml/badge.svg)](https://github.com/rajat344/RNAseq-Explorer/actions/workflows/code-checks.yml)
+
 A downstream bulk RNA-seq analysis workflow for studying treatment-associated gene-expression changes across distinct human stromal microenvironments.
 
 RNA-seq Explorer combines Python-based quality control and exploratory analysis with R/Bioconductor differential expression, functional enrichment, pathway analysis, and an R Shiny interface for exploring the generated results.
@@ -280,6 +282,12 @@ The analysis scripts expect the committed input files at `data/processed/counts.
 | Figures | QC, design, differential-expression and enrichment plots |
 
 Generated tables are stored under `results/`; figures are stored under `figures/`.
+
+## Validation status
+
+A GitHub Actions workflow checks Python compilation and parses the R scripts on pushes and pull requests. These checks catch syntax errors; they do not execute the analysis, install Bioconductor dependencies, or verify the scientific validity of the results.
+
+The enrichment background and identifier-version handling have recently been updated in the analysis script. The committed enrichment tables and figures were generated before that change and should be regenerated with the documented run order before being treated as outputs of the latest code.
 
 ## Limitations
 

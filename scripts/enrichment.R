@@ -4,11 +4,22 @@ library(ReactomePA)
 library(enrichplot)
 library(ggplot2)
 
-root <- normalizePath(
-  getwd(),
-  winslash = "/",
-  mustWork = TRUE
-)
+script_arg <- grep("^--file=", commandArgs(FALSE), value = TRUE)
+
+if (length(script_arg) > 0) {
+  script_path <- normalizePath(
+    sub("^--file=", "", script_arg[1]),
+    winslash = "/",
+    mustWork = TRUE
+  )
+  root <- dirname(dirname(script_path))
+} else {
+  root <- normalizePath(
+    getwd(),
+    winslash = "/",
+    mustWork = TRUE
+  )
+}
 
 de_dir <- file.path(
   root,
@@ -107,20 +118,53 @@ for (comparison in comparisons) {
     comparison$file
   )
 
+  if (!file.exists(input_file)) {
+    stop("Differential-expression result not found: ", input_file)
+  }
+
   de <- read.csv(
     input_file,
     stringsAsFactors = FALSE
   )
 
+  required_columns <- c(
+    "gene_id",
+    "log2FoldChange",
+    "padj"
+  )
+
+  missing_columns <- setdiff(
+    required_columns,
+    colnames(de)
+  )
+
+  if (length(missing_columns) > 0) {
+    stop(
+      "Missing columns in ",
+      input_file,
+      ": ",
+      paste(missing_columns, collapse = ", ")
+    )
+  }
+
   de <- de[
-    !is.na(de$log2FoldChange),
+    !is.na(de$gene_id) &
+      !is.na(de$log2FoldChange),
+    ,
+    drop = FALSE
   ]
 
   de$gene_id <- sub(
-    "\\..*$",
+    "\\\\..*$",
     "",
-    de$gene_id
+    trimws(de$gene_id)
   )
+
+  de <- de[
+    nzchar(de$gene_id),
+    ,
+    drop = FALSE
+  ]
 
   universe_ensembl <- unique(
     de$gene_id
@@ -128,7 +172,9 @@ for (comparison in comparisons) {
 
   significant <- de[
     !is.na(de$padj) &
-    de$padj < 0.05,
+      de$padj < 0.05,
+    ,
+    drop = FALSE
   ]
 
   up_genes <- unique(
@@ -143,43 +189,41 @@ for (comparison in comparisons) {
     ]
   )
 
-  universe_map <- suppressMessages(
-    bitr(
-      universe_ensembl,
-      fromType = "ENSEMBL",
-      toType = "ENTREZID",
-      OrgDb = org.Hs.eg.db
+  map_ensembl_to_entrez <- function(ids) {
+    ids <- unique(ids[!is.na(ids) & nzchar(ids)])
+
+    if (length(ids) == 0) {
+      return(character())
+    }
+
+    mapped <- suppressMessages(
+      bitr(
+        ids,
+        fromType = "ENSEMBL",
+        toType = "ENTREZID",
+        OrgDb = org.Hs.eg.db
+      )
     )
-  )
 
-  up_map <- suppressMessages(
-    bitr(
-      up_genes,
-      fromType = "ENSEMBL",
-      toType = "ENTREZID",
-      OrgDb = org.Hs.eg.db
+    if (is.null(mapped) || nrow(mapped) == 0) {
+      return(character())
+    }
+
+    unique(
+      na.omit(mapped$ENTREZID)
     )
+  }
+
+  universe_entrez <- map_ensembl_to_entrez(
+    universe_ensembl
   )
 
-  down_map <- suppressMessages(
-    bitr(
-      down_genes,
-      fromType = "ENSEMBL",
-      toType = "ENTREZID",
-      OrgDb = org.Hs.eg.db
-    )
+  up_entrez <- map_ensembl_to_entrez(
+    up_genes
   )
 
-  universe_entrez <- unique(
-    universe_map$ENTREZID
-  )
-
-  up_entrez <- unique(
-    up_map$ENTREZID
-  )
-
-  down_entrez <- unique(
-    down_map$ENTREZID
+  down_entrez <- map_ensembl_to_entrez(
+    down_genes
   )
 
   mapping_list[[comparison_name]] <- data.frame(

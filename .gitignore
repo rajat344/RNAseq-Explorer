@@ -13,3 +13,18 @@ Thumbs.db
 *.log
 
 data/raw/
+
+# R session and local environment files
+.Rhistory
+.RData
+.Ruserdata
+.Renviron
+
+# Local credentials and private key material
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+secrets.json

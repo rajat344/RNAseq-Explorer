@@ -269,7 +269,11 @@ Then launch the Shiny application:
 shiny::runApp("app")
 ```
 
-The analysis scripts expect the committed input files at `data/processed/counts.csv` and `metadata/samples.csv`. Run the stages in order because downstream scripts depend on outputs created by earlier stages. Python dependencies are listed in `requirements.txt`, but versions are not pinned. R dependencies are installed through Bioconductor and are not yet captured in an `renv.lock` file, so exact cross-machine reproducibility is still a work in progress.
+The analysis scripts expect the committed input files at `data/processed/counts.csv` and `metadata/samples.csv`. Run the stages in order because downstream scripts depend on outputs created by earlier stages. Python dependencies are listed in `requirements.txt`, but versions are not pinned. R dependency capture with `renv` is documented in [docs/reproducibility.md](docs/reproducibility.md); an `renv.lock` file has not yet been generated and committed, so exact cross-machine reproducibility is still a work in progress.
+
+## Reproducibility
+
+See [docs/reproducibility.md](docs/reproducibility.md) for instructions to capture and restore the R environment and record analysis provenance.
 
 ## Outputs
 

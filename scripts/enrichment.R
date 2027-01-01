@@ -117,7 +117,7 @@ for (comparison in comparisons) {
   ]
 
   de$gene_id <- sub(
-    "\\\\..*$",
+    "\\..*$",
     "",
     de$gene_id
   )

@@ -34,8 +34,29 @@ def load_metadata():
     if metadata["sample"].duplicated().any():
         raise ValueError("Duplicate sample names detected.")
 
-    if metadata[["donor", "microenvironment", "treatment"]].isna().any().any():
+    required_values = [
+        "sample",
+        "donor",
+        "microenvironment",
+        "treatment",
+    ]
+    if metadata[required_values].isna().any().any():
         raise ValueError("Missing values found in experimental metadata.")
+
+    if metadata[required_values].astype(str).apply(
+        lambda column: column.str.strip().eq("")
+    ).any().any():
+        raise ValueError("Blank values found in experimental metadata.")
+
+    pairing = metadata.groupby(
+        ["donor", "microenvironment", "treatment"],
+        dropna=False
+    ).size()
+
+    if pairing.empty or not pairing.eq(1).all():
+        raise ValueError(
+            "Expected exactly one sample per donor, microenvironment, and treatment."
+        )
 
     return metadata
 

@@ -19,7 +19,10 @@ jobs:
           python-version: "3.11"
 
       - name: Check Python syntax
-        run: python -m compileall -q scripts
+        run: python -m compileall -q scripts tests
+
+      - name: Run project integrity tests
+        run: python -m unittest discover -s tests -v
 
       - name: Set up R
         uses: r-lib/actions/setup-r@v2

@@ -20,8 +20,36 @@ def load_data():
     counts = pd.read_csv(COUNTS_FILE)
     metadata = pd.read_csv(METADATA_FILE)
 
+    required_metadata = {
+        "sample",
+        "donor",
+        "microenvironment",
+        "treatment",
+    }
+    missing_metadata = required_metadata.difference(metadata.columns)
+    if missing_metadata:
+        raise ValueError(
+            "Missing metadata columns: "
+            + ", ".join(sorted(missing_metadata))
+        )
+
+    if "gene_id" not in counts.columns:
+        raise ValueError("gene_id column is missing from counts.csv.")
+
     sample_columns = [column for column in counts.columns if column != "gene_id"]
+    if not sample_columns:
+        raise ValueError("No sample count columns found.")
+
+    if not all(column.endswith("_count") for column in sample_columns):
+        raise ValueError("All sample count columns must end with '_count'.")
+
     sample_names = [column.removesuffix("_count") for column in sample_columns]
+
+    if counts["gene_id"].isna().any() or counts["gene_id"].astype(str).str.strip().eq("").any():
+        raise ValueError("Missing or blank gene IDs detected.")
+
+    if metadata[list(required_metadata)].isna().any().any():
+        raise ValueError("Missing values found in required sample metadata.")
 
     if counts["gene_id"].duplicated().any():
         raise ValueError("Duplicate gene IDs detected.")
@@ -32,8 +60,14 @@ def load_data():
     ):
         raise ValueError("Count matrix contains non-numeric sample values.")
 
+    if counts[sample_columns].isna().any().any():
+        raise ValueError("Missing count values detected.")
+
     if (counts[sample_columns] < 0).any().any():
         raise ValueError("Negative counts detected.")
+
+    if (counts[sample_columns] % 1 != 0).any().any():
+        raise ValueError("Non-integer values detected in raw counts.")
 
     if len(sample_names) != len(set(sample_names)):
         raise ValueError("Duplicate sample names found in count matrix.")

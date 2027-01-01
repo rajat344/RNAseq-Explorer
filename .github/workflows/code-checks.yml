@@ -34,6 +34,19 @@ jobs:
           python scripts/correlation.py
           python scripts/design.py
 
+      - name: Upload Python QC and design outputs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: python-qc-design-outputs
+          path: |
+            results/qc/
+            results/design/
+            figures/qc/
+            figures/design/
+          if-no-files-found: warn
+          retention-days: 14
+
       - name: Set up R
         uses: r-lib/actions/setup-r@v2
 

@@ -371,10 +371,10 @@ for (comparison in comparisons) {
     data.frame(
       comparison = comparison_name,
       direction = direction,
-      significant_ensembl = length(
+      input_genes = length(
         ensembl_genes
       ),
-      mapped_entrez = length(
+      mapped_genes = length(
         entrez_genes
       ),
       GO_terms = go_terms,

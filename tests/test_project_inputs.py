@@ -32,6 +32,30 @@ class ProjectInputTests(unittest.TestCase):
         }
         self.assertTrue(required.issubset(self.metadata_columns))
 
+    def test_required_metadata_values_are_present(self):
+        required = (
+            "sample",
+            "geo_accession",
+            "donor",
+            "microenvironment",
+            "treatment",
+        )
+        for row_number, row in enumerate(self.metadata, start=2):
+            for column in required:
+                self.assertTrue(
+                    row[column].strip(),
+                    msg=f"Blank {column} value at metadata row {row_number}",
+                )
+
+    def test_count_rows_match_header_width(self):
+        expected_width = len(self.count_headers)
+        for row_number, row in enumerate(self.count_rows, start=2):
+            self.assertEqual(
+                len(row),
+                expected_width,
+                msg=f"Unexpected number of fields at count row {row_number}",
+            )
+
     def test_metadata_has_unique_samples(self):
         samples = [row["sample"] for row in self.metadata]
         self.assertEqual(len(samples), len(set(samples)))

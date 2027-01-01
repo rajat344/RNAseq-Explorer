@@ -157,6 +157,8 @@ if (!identical(colnames(count_matrix), metadata$sample)) {
   stop("Count and metadata sample order does not match")
 }
 
+rownames(metadata) <- metadata$sample
+
 if (anyNA(metadata[, c(
   "sample",
   "donor",

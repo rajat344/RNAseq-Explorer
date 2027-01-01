@@ -86,6 +86,37 @@ class ProjectInputTests(unittest.TestCase):
                     msg=f"Negative count at CSV row {row_number}",
                 )
 
+    def test_expected_microenvironment_treatments_are_present(self):
+        expected = {
+            "Microenvironment_1": {
+                "Control",
+                "5-FU",
+                "Oxaliplatin",
+            },
+            "Microenvironment_2": {
+                "Control",
+                "5-FU",
+                "Oxaliplatin",
+            },
+            "Microenvironment_3": {
+                "Control",
+                "Immunotherapy",
+                "Chemotherapy + Immunotherapy",
+            },
+        }
+
+        observed = {}
+        for row in self.metadata:
+            observed.setdefault(row["microenvironment"], set()).add(
+                row["treatment"]
+            )
+
+        self.assertEqual(observed, expected)
+
+    def test_expected_donor_count(self):
+        donors = {row["donor"] for row in self.metadata}
+        self.assertEqual(len(donors), 4)
+
     def test_each_donor_has_one_sample_per_treatment_and_environment(self):
         combinations = Counter(
             (

@@ -15,6 +15,9 @@ METADATA_FILE = ROOT / "metadata" / "samples.csv"
 RESULTS_DIR = ROOT / "results" / "qc"
 FIGURES_DIR = ROOT / "figures" / "qc"
 
+RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+FIGURES_DIR.mkdir(parents=True, exist_ok=True)
+
 
 def load_data():
     counts = pd.read_csv(COUNTS_FILE)
@@ -30,8 +33,26 @@ def load_data():
         for column in sample_columns
     ]
 
+    if len(sample_names) != len(set(sample_names)):
+        raise ValueError("Duplicate sample names found in count matrix.")
+
+    if metadata["sample"].duplicated().any():
+        raise ValueError("Duplicate sample names found in metadata.")
+
+    if set(sample_names) != set(metadata["sample"]):
+        raise ValueError("Count matrix and metadata samples do not match.")
+
+    metadata = (
+        metadata.set_index("sample")
+        .loc[sample_names]
+        .reset_index()
+    )
+
     expression = counts[sample_columns].copy()
     expression.columns = sample_names
+
+    if (expression.sum(axis=0) == 0).any():
+        raise ValueError("A sample has zero total counts.")
 
     return expression, metadata
 

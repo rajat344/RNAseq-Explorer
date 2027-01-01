@@ -11,6 +11,24 @@ SOFT_FILE = ROOT / "data" / "raw" / "GSE335921_family.soft.gz"
 COUNTS_FILE = ROOT / "data" / "processed" / "counts.csv"
 METADATA_FILE = ROOT / "metadata" / "samples.csv"
 
+COUNTS_FILE.parent.mkdir(parents=True, exist_ok=True)
+METADATA_FILE.parent.mkdir(parents=True, exist_ok=True)
+
+
+def check_inputs():
+    missing = [
+        path for path in (MATRIX_FILE, SOFT_FILE)
+        if not path.is_file()
+    ]
+
+    if missing:
+        paths = "\\n".join(str(path) for path in missing)
+        raise FileNotFoundError(
+            "Required GEO supplementary files were not found:\\n"
+            f"{paths}\\n"
+            "Download them from the GSE335921 GEO record and place them in data/raw/."
+        )
+
 
 def load_counts():
     data = pd.read_csv(
@@ -99,6 +117,7 @@ def load_metadata():
     return pd.DataFrame(records)
 
 
+check_inputs()
 counts, count_columns = load_counts()
 metadata = load_metadata()
 

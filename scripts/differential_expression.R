@@ -23,6 +23,14 @@ results_dir <- file.path(root, "results", "differential_expression")
 
 dir.create(results_dir, recursive = TRUE, showWarnings = FALSE)
 
+if (!file.exists(counts_file)) {
+  stop("Count matrix not found: ", counts_file)
+}
+
+if (!file.exists(metadata_file)) {
+  stop("Sample metadata not found: ", metadata_file)
+}
+
 counts <- read.csv(
   counts_file,
   check.names = FALSE,
@@ -34,6 +42,10 @@ metadata <- read.csv(
   check.names = FALSE,
   stringsAsFactors = FALSE
 )
+
+if (nrow(counts) == 0 || nrow(metadata) == 0) {
+  stop("Count matrix and metadata must not be empty")
+}
 
 if (!"gene_id" %in% colnames(counts)) {
   stop("gene_id column is missing from counts.csv")
@@ -60,6 +72,36 @@ if (length(missing_columns) > 0) {
   )
 }
 
+if (
+  anyNA(counts$gene_id) ||
+  any(!nzchar(trimws(as.character(counts$gene_id))))
+) {
+  stop("Missing or blank gene IDs detected")
+}
+
+if (anyDuplicated(counts$gene_id)) {
+  stop("Duplicate gene IDs detected")
+}
+
+sample_columns <- setdiff(colnames(counts), "gene_id")
+
+if (
+  length(sample_columns) == 0 ||
+  any(!grepl("_count$", sample_columns))
+) {
+  stop("Count columns must be sample names ending in '_count'")
+}
+
+if (anyNA(metadata[, required_columns])) {
+  stop("Missing values found in required sample metadata")
+}
+
+for (column in required_columns) {
+  if (any(!nzchar(trimws(as.character(metadata[[column]]))))) {
+    stop("Blank values found in metadata column: ", column)
+  }
+}
+
 rownames(counts) <- counts$gene_id
 counts$gene_id <- NULL
 
@@ -69,8 +111,8 @@ suppressWarnings(
   storage.mode(count_matrix) <- "numeric"
 )
 
-if (any(is.na(count_matrix))) {
-  stop("Counts contain missing or non-numeric values")
+if (any(!is.finite(count_matrix))) {
+  stop("Counts contain missing, non-numeric, or non-finite values")
 }
 
 if (any(count_matrix < 0)) {
@@ -181,6 +223,25 @@ for (microenv in unique(as.character(metadata$microenvironment))) {
     meta_sub$sample,
     drop = FALSE
   ]
+
+  expected_treatments <- contrasts$treatment[
+    contrasts$microenvironment == microenv
+  ]
+  observed_treatments <- unique(as.character(meta_sub$treatment))
+
+  missing_treatments <- setdiff(
+    c("Control", expected_treatments),
+    observed_treatments
+  )
+
+  if (length(missing_treatments) > 0) {
+    stop(
+      "Missing required treatment groups in ",
+      microenv,
+      ": ",
+      paste(missing_treatments, collapse = ", ")
+    )
+  }
 
   meta_sub$treatment <- relevel(
     factor(meta_sub$treatment),

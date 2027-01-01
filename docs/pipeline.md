@@ -29,6 +29,8 @@ Run commands from the repository root unless otherwise stated.
 
 The Python QC script reports library sizes, detected genes, and gene-level detection summaries. PCA is performed on log2(CPM + 1) values for up to 5,000 genes with the highest variance. The correlation script calculates Pearson correlations across samples using the same log-CPM transformation.
 
+Before analysis, the Python scripts validate count-column naming, sample matching, gene identifiers, missing values, and non-negative integer count values. The design summary additionally checks that each donor has exactly one sample per treatment and microenvironment. These checks validate the structure of the supplied input; they do not establish the biological validity of the dataset.
+
 These are exploratory summaries. They do not replace raw-read QC, batch-effect assessment, or an investigation of potential outlier samples.
 
 ## Differential expression model

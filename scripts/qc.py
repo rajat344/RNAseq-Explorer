@@ -35,6 +35,12 @@ def load_data():
     if (counts[sample_columns] < 0).any().any():
         raise ValueError("Negative counts detected.")
 
+    if len(sample_names) != len(set(sample_names)):
+        raise ValueError("Duplicate sample names found in count matrix.")
+
+    if metadata["sample"].duplicated().any():
+        raise ValueError("Duplicate sample names found in metadata.")
+
     if set(sample_names) != set(metadata["sample"]):
         raise ValueError("Count matrix and metadata samples do not match.")
 

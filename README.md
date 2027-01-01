@@ -152,7 +152,7 @@ Mapping summaries are retained because not every input identifier is guaranteed 
 
 ### 5. Interactive exploration
 
-The Shiny application reads the generated enrichment summary and allows the user to filter results by gene-expression direction and inspect comparison-level summaries.
+The Shiny application reads the generated enrichment summary and supports filtering by gene-expression direction and comparison, with plots for mapped genes, GO Biological Process terms, and Reactome pathway terms.
 
 Run the app from the repository root after generating the enrichment results:
 

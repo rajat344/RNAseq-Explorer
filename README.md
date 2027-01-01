@@ -195,7 +195,7 @@ Activate the environment, then install the Python dependencies:
 
 ```bash
 python -m pip install --upgrade pip
-python -m pip install pandas numpy matplotlib scikit-learn
+python -m pip install -r requirements.txt
 ```
 
 Run the Python analysis stages:
@@ -240,7 +240,7 @@ Then launch the Shiny application:
 shiny::runApp("app")
 ```
 
-The analysis scripts expect the committed input files at `data/processed/counts.csv` and `metadata/samples.csv`. Run the stages in order because downstream scripts depend on outputs created by earlier stages. Package versions are not yet locked in a dedicated environment or lockfile, so exact cross-machine reproducibility is still a work in progress.
+The analysis scripts expect the committed input files at `data/processed/counts.csv` and `metadata/samples.csv`. Run the stages in order because downstream scripts depend on outputs created by earlier stages. Python dependencies are listed in `requirements.txt`, but versions are not pinned. R dependencies are installed through Bioconductor and are not yet captured in an `renv.lock` file, so exact cross-machine reproducibility is still a work in progress.
 
 ## Outputs
 
